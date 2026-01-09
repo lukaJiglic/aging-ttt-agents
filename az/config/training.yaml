@@ -1,0 +1,64 @@
+seed: 1
+device: auto
+
+algo: az
+
+env:
+  max_age: 3
+  max_steps: 50
+  step_penalty: -0.005
+  shaping_scale: 0.15
+  shaping_clip: 0.20
+
+az:
+  c_puct: 1.75
+  train_sims: 64
+  eval_sims: 96
+  symmetry_ensemble_k: 2
+  symmetry_aug_p: 1.0
+
+  dirichlet_alpha: 0.60
+  dirichlet_eps: 0.25
+  dirichlet_moves: 10
+
+  temp_moves: 12
+  temp_init: 1.25
+  temp_final: 0.30
+
+  buffer_size: 500000
+  min_buffer_before_train: 10000
+
+  batch_size: 512
+  train_steps_per_epoch_per_agent: 6
+
+  lr: 5.0e-4
+  weight_decay: 1.0e-4
+  max_grad_norm: 1.0
+
+league:
+  total_epochs: 1200
+  games_per_epoch_per_agent: 60
+  snapshot_interval: 25
+  snapshot_max_per_agent: 6
+  pfsp_alpha: 2.0
+  pfsp_mix_p: 0.80
+  p_snapshot_opponent: 0.20
+
+  random_start_ply: 10
+  start_from_pool_p: 0.85
+  state_pool_size: 30000
+  state_pool_min_step: 8
+  state_pool_store_p: 0.35
+
+intervals:
+  checkpoint_interval: 25
+  eval_interval: 100
+  eval_games_per_pair: 80
+  video_interval: 100
+  video_episodes: 2
+  winrate_pool_interval: 25
+  probe_states: 300
+
+logging:
+  base_dir: experiments
+  run_name: aging_ttt_az

@@ -1,0 +1,62 @@
+seed: 1
+device: auto  # auto|cpu|cuda
+
+env:
+  max_age: 3
+  max_steps: 50
+  step_penalty: -0.005
+  shaping_scale: 0.05
+  shaping_clip: 0.20
+
+ppo:
+  gamma: 0.99  # per ply; effective discount between learner decisions is gamma**2 (learner-only rollouts)
+  lam: 0.95
+  clip_eps: 0.1
+  vf_clip: 0.2
+  lr: 3.0e-5
+  batch_size: 512
+  update_epochs: 1
+  value_coef: 0.5
+  entropy_coef: 0.03
+  max_grad_norm: 1.0
+
+league:
+  total_epochs: 800
+  target_steps_per_epoch_per_agent: 10000
+  episodes_per_epoch_per_agent: 0  # fallback if target_steps<=0
+
+  snapshot_interval: 25
+  snapshot_max_per_agent: 6
+
+  pfsp_alpha: 2.0
+  pfsp_mix_p: 0.70
+  hard_mix_p: 0.20
+  easy_mix_p: 0.10
+  p_snapshot_opponent: 0.15
+
+  dirichlet_alpha: 0.30
+  dirichlet_eps: 0.20
+  dirichlet_moves: 5
+  random_start_ply: 2
+
+  entropy_schedule:
+    period: 200
+    min_coef: 0.02
+    max_coef: 0.08
+
+intervals:
+  checkpoint_interval: 25
+  eval_interval: 50
+  eval_games_per_pair: 500
+  eval_mode: greedy
+  eval_temperature: 1.0
+  video_interval: 25
+  probe_states: 1000
+  probe_min_step: 6
+  eval_vs_random_games: 2000
+  eval_vs_init_games: 500
+  eval_opening_random_ply: 2
+
+logging:
+  base_dir: experiments
+  run_name: aging_ttt

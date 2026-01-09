@@ -1,0 +1,10 @@
+agents:
+  - name: resnet_w32_b3
+    arch: tiny_resnet
+    width: 32
+    blocks: 3
+
+  - name: resnet_w48_b4
+    arch: tiny_resnet
+    width: 48
+    blocks: 4
