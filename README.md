@@ -47,3 +47,11 @@ py -m eval.run_ppo --help
 py -m tournament.league --help
 py -m tournament.league --ckpt_dir experiments\\<run>\\checkpoints --ckpt latest --out_dir league_out
 ```
+
+
+## Checkpointi modelov (Hugging Face)
+
+Naučeni checkpointi modelov so shranjeni na Hugging Face:
+
+- Hugging Face repozitorij: https://huggingface.co/lukaJiglic/TicTacToe
+

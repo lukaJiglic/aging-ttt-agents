@@ -1,14 +1,64 @@
 from __future__ import annotations
 
 import argparse
+import random
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
+import numpy as np
 import torch
 
 from az import az_league, game, models
+
+
+def _set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def _fast_step_state(env: "game.AgingTTTEnv", state: "game.EnvState", action: int) -> tuple["game.EnvState", bool, int]:
+    """
+    Fast, reward-free transition matching az/game.py rules:
+      - place new piece (age 0)
+      - end-of-turn aging for that player
+      - win check after aging
+      - draw at max_steps
+    """
+    player = int(state.current_player)
+    owner = np.asarray(state.owner, dtype=np.int8).copy()
+    age = np.asarray(state.age, dtype=np.int8).copy()
+    step_count = int(state.step_count) + 1
+
+    r = int(action) // 3
+    c = int(action) % 3
+    if int(owner[r, c]) != 0:
+        return (
+            game.EnvState(owner=owner, age=age, current_player=player, step_count=step_count),
+            True,
+            -player,
+        )
+
+    owner[r, c] = player
+    age[r, c] = 0
+
+    mask = owner == player
+    age[mask] += 1
+    age[r, c] = 0
+
+    vanish = (owner == player) & (age >= int(env.max_age))
+    owner[vanish] = 0
+    age[vanish] = 0
+
+    if env.check_win(owner, player):
+        return game.EnvState(owner=owner, age=age, current_player=player, step_count=step_count), True, player
+    if step_count >= int(env.max_steps):
+        return game.EnvState(owner=owner, age=age, current_player=player, step_count=step_count), True, 0
+    return game.EnvState(owner=owner, age=age, current_player=-player, step_count=step_count), False, 0
 
 
 def _select_device(device_cfg: str) -> torch.device:
@@ -246,4 +296,3 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 if __name__ == "__main__":  # pragma: no cover
     main()
-
